@@ -13,6 +13,7 @@ interface MessageListRepository {
         selection: String,
         selectionArgs: Array<String>,
         sortOrder: String,
+        limit: Int = -1,
         messageMapper: MessageMapper<T>,
     ): List<T>
 
@@ -21,8 +22,13 @@ interface MessageListRepository {
         selection: String,
         selectionArgs: Array<String>,
         sortOrder: String,
+        limit: Int = -1,
         messageMapper: MessageMapper<T>,
     ): List<T>
+
+    fun getMessageCount(accountId: AccountId, selection: String, selectionArgs: Array<String>): Int
+
+    fun getThreadedMessageCount(accountId: AccountId, selection: String, selectionArgs: Array<String>): Int
 
     fun <T> getThread(
         accountId: AccountId,
