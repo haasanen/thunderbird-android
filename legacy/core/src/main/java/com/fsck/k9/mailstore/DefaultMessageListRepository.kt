@@ -50,13 +50,24 @@ class DefaultMessageListRepository(
         selection: String,
         selectionArgs: Array<String>,
         sortOrder: String,
+        limit: Int,
         messageMapper: MessageMapper<T>,
     ): List<T> {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val cache = MessageListCache.getCache(accountId)
 
         val mapper = if (cache.isEmpty()) messageMapper else CacheAwareMessageMapper(cache, messageMapper)
-        return messageStore.getMessages(selection, selectionArgs, sortOrder, mapper)
+        return messageStore.getMessages(selection, selectionArgs, sortOrder, limit, mapper)
+    }
+
+    override fun getMessageCount(accountId: AccountId, selection: String, selectionArgs: Array<String>): Int {
+        val messageStore = messageStoreManager.getMessageStore(accountId)
+        return messageStore.getMessageCount(selection, selectionArgs)
+    }
+
+    override fun getThreadedMessageCount(accountId: AccountId, selection: String, selectionArgs: Array<String>): Int {
+        val messageStore = messageStoreManager.getMessageStore(accountId)
+        return messageStore.getThreadedMessageCount(selection, selectionArgs)
     }
 
     /**
@@ -67,13 +78,14 @@ class DefaultMessageListRepository(
         selection: String,
         selectionArgs: Array<String>,
         sortOrder: String,
+        limit: Int,
         messageMapper: MessageMapper<T>,
     ): List<T> {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val cache = MessageListCache.getCache(accountId)
 
         val mapper = if (cache.isEmpty()) messageMapper else CacheAwareMessageMapper(cache, messageMapper)
-        return messageStore.getThreadedMessages(selection, selectionArgs, sortOrder, mapper)
+        return messageStore.getThreadedMessages(selection, selectionArgs, sortOrder, limit, mapper)
     }
 
     /**

@@ -52,10 +52,10 @@ internal class MessageListLoader(
 
         return if (config.showingThreadedList) {
             val (selection, selectionArgs) = buildSelection(config)
-            messageListRepository.getThreadedMessages(accountId, selection, selectionArgs, sortOrder, mapper)
+            messageListRepository.getThreadedMessages(accountId, selection, selectionArgs, sortOrder, -1, mapper)
         } else {
             val (selection, selectionArgs) = buildSelection(config)
-            messageListRepository.getMessages(accountId, selection, selectionArgs, sortOrder, mapper)
+            messageListRepository.getMessages(accountId, selection, selectionArgs, sortOrder, -1, mapper)
         }
     }
 
