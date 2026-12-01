@@ -16,12 +16,14 @@ permissions:
   contents: write
 
 env:
-  # Fork versionCode scheme: 39100 + N from the -h<N> tag suffix.
-  # Must stay strictly above the hand-built v24.0-h1 APK (versionCode
-  # 39046, built locally before this lane existed) and below anything a
-  # future upstream rebase would use; revisit the base when rebasing the
-  # fork onto a newer K9MAIL_ tag.
-  VC_BASE: '39100'
+  # Fork versionCode scheme: VC_BASE + N from the -h<N> tag suffix.
+  # Must stay strictly above every APK the fork lane has ever shipped
+  # (hand-built v24.0-h1 = 39046; v24.0-hN lane = 39100+N up to 39103) so
+  # the F-Droid-repo update chain never sees a downgrade. Raised to 39200
+  # when rebasing onto K9MAIL_26_0 (upstream versionCode 39048) per the
+  # original revisit-at-rebase note; upstream increments ~1 per release,
+  # so 39200 leaves ample headroom for the whole 26.x line.
+  VC_BASE: '39200'
 
 jobs:
   release:
