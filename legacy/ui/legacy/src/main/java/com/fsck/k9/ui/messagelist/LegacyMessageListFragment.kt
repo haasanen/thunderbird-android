@@ -2719,13 +2719,17 @@ class LegacyMessageListFragment :
     private fun computeMessageListWindow(): Int {
         if (isThreadDisplay || localSearch.isManualSearch) return -1
         val base = if (isUnifiedFoldersView || account == null) {
-            unifiedMessageListWindowBase(accountManager.findAll())
+            accountManager.findAll().minOfOrNull { effectiveWindowFor(it) } ?: MESSAGE_LIST_DEFAULT_WINDOW
         } else {
-            effectiveMessageListWindowFor(requireNotNull(account))
+            effectiveWindowFor(requireNotNull(account))
         }
         return base + windowGrowth
     }
 
+    private fun effectiveWindowFor(forAccount: LegacyAccount): Int {
+        val displayCount = forAccount.displayCount
+        return if (displayCount > 0) maxOf(displayCount, MESSAGE_LIST_MIN_WINDOW) else MESSAGE_LIST_DEFAULT_WINDOW
+    }
     object Factory : MessageListFragmentBridgeContract.Factory {
         override fun newInstance(
             search: LocalMessageSearch,
@@ -2745,6 +2749,9 @@ class LegacyMessageListFragment :
     }
 
     companion object {
+        private const val MESSAGE_LIST_MIN_WINDOW = 50
+        private const val MESSAGE_LIST_DEFAULT_WINDOW = 100
+        private const val MESSAGE_LIST_PAGE_STEP = 100
 
         protected const val ARG_SEARCH = "searchObject"
         protected const val ARG_THREADED_LIST = "showingThreadedList"
