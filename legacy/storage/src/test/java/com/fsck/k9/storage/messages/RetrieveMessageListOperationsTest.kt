@@ -649,6 +649,49 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
         assertThat(result).isEqualTo(1)
     }
 
+    @Test
+    fun `getThreadedMessages() with unified selection returns thread whose root is in a non-integrated folder`() {
+        val inboxId = sqliteDatabase.createFolder(name = "Inbox", integrate = true)
+        val sentId = sqliteDatabase.createFolder(name = "Sent", integrate = false)
+
+        val rootMessageId = sqliteDatabase.createMessage(sentId, uid = "root", date = 1000L, read = true)
+        val threadId = sqliteDatabase.createThread(rootMessageId)
+        val unreadReplyId = sqliteDatabase.createMessage(inboxId, uid = "reply", date = 2000L, read = false)
+        sqliteDatabase.createThread(unreadReplyId, root = threadId, parent = threadId)
+
+        val result = retrieveMessageListOperations.getThreadedMessages(
+            selection = "integrate = ?",
+            selectionArgs = arrayOf("1"),
+            sortOrder = "date DESC, id DESC",
+        ) { message ->
+            message.id
+        }
+
+        assertThat(result).containsExactly(unreadReplyId)
+    }
+
+    @Test
+    fun `getThreadedMessages() with unified selection prefers in-scope message on equal dates`() {
+        val inboxId = sqliteDatabase.createFolder(name = "Inbox", integrate = true)
+        val sentId = sqliteDatabase.createFolder(name = "Sent", integrate = false)
+
+        // Same second (identical Date header): copy sent from account A, delivered unread to account B.
+        val sentCopyId = sqliteDatabase.createMessage(sentId, uid = "sent-copy", date = 2000L, read = true)
+        val threadId = sqliteDatabase.createThread(sentCopyId)
+        val inboxCopyId = sqliteDatabase.createMessage(inboxId, uid = "inbox-copy", date = 2000L, read = false)
+        sqliteDatabase.createThread(inboxCopyId, root = threadId, parent = threadId)
+
+        val result = retrieveMessageListOperations.getThreadedMessages(
+            selection = "integrate = ?",
+            selectionArgs = arrayOf("1"),
+            sortOrder = "date DESC, id DESC",
+        ) { message ->
+            message.id
+        }
+
+        assertThat(result).containsExactly(inboxCopyId)
+    }
+
     private fun <T> getMessagesFromFolder(folderId: Long, mapper: MessageMapper<T?>): List<T> {
         return retrieveMessageListOperations.getMessages(
             selection = "folder_id = ?",
